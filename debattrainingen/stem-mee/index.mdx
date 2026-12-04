@@ -45,7 +45,70 @@ De gebruiker opent de app en ziet direct de actieve stemmingen van zijn gekozen 
 De database-structuur (Super overzichtelijk)
 
 In Supabase heb je hiervoor maar 4 simpele tabellen nodig:
+
 1. Partijen: id, naam, logo_url, beheerder_email
 2. Stemmingen: id, partij_id, titel, omschrijving, sluit_op (datum/tijd)
 3. Gebruikers (Anoniem): device_hash (unieke sleutel), gekozen_partij_id, laatste_wissel_datum
 4. Stemmen: id, stemming_id, device_hash, keuze (Voor/Tegen) — met een unieke regel op (stemming_id, device_hash) zodat niemand twee keer op dezelfde motie kan stemmen.
+
+
+# Architectuur
+
+### Overzicht
+
+### 1. De onderhoudspagina (alleen voor jou)
+
+Een eigen pagina, los van het partijportaal, met:
+
+- **Partijen**: lijst met status (uitgenodigd / actief / geblokkeerd)
+- **Partij toevoegen**: naam, logo, officieel e-mailadres, dan knop "Uitnodiging sturen"
+- **Beheerders per partij**: wie mag namens de partij inloggen, wie is ingetrokken
+- **Stemmingen**: alles zien, en een stemming **offline halen** (noodrem)
+- **Auditlog**: wie deed wat en wanneer
+
+Beveiliging van deze pagina:
+
+- Alleen jouw account, **verplicht 2FA** (passkey of authenticator-app)
+- Geen openbare registratie, accounts maak je zelf aan
+- Beperk toegang op IP of via Cloudflare Access als je dat wilt
+
+### 2. Partij officieel toevoegen via e-mail
+
+E-mail alleen is geen bewijs, dus doe dit in twee stappen:
+
+1. **Jij verifieert handmatig**: het adres komt van de officiële partijwebsite of je belt/mailt het partijbureau. Je voert het adres daarna zelf in. Partijen kunnen zichzelf dus niet aanmelden.
+2. **De uitnodigingslink bewijst het bezit van het adres**: de link is eenmalig, verloopt na bijvoorbeeld 48 uur en werkt alleen voor dat ene adres.
+
+Tip: gebruik het algemene partijbureau-adres alleen voor de eerste uitnodiging, en laat die persoon daarna zelf collega's uitnodigen (jij moet dat dan wel kunnen intrekken).
+
+### 3. Database-beveiliging (Supabase)
+
+Uitgebreid met een paar tabellen voor beheer:
+
+- `partijen` (id, naam, status)
+- `partij_beheerders` (user_id, partij_id, rol, actief)
+- `uitnodigingen` (email, partij_id, token_hash, verloopt_op, gebruikt)
+- `auditlog` (wie, wat, wanneer)
+
+Belangrijkste regels:
+
+- **Row Level Security aan op elke tabel.** Zonder regel is er geen toegang.
+- Een partijbeheerder mag **alleen** stemmingen aanmaken waar `partij_id` bij zijn eigen partij hoort.
+- Stemmen invoegen mag alleen via een **server-functie** die het integriteitstoken controleert, niet rechtstreeks vanuit de app.
+- De **service-key** van Supabase staat nooit in de app of in de website, alleen in server-functies.
+- Stemmingen kunnen na publicatie **niet meer bewerkt** worden, alleen gesloten of offline gehaald.
+
+### 4. Tegen gehackte partij-accounts
+
+Dit is jouw grootste risico, dus bouw lagen in:
+
+- **Verplichte 2FA** voor partijbeheerders
+- **Limiet**: maximaal X nieuwe stemmingen per dag per partij
+- **Vertraging of goedkeuring**: nieuwe stemming is pas zichtbaar na jouw akkoord, of minimaal 15 minuten later (tijd om een kaping te zien)
+- **Noodrem**: jij kunt een partij of stemming direct blokkeren
+- **Melding bij ongebruikelijk gedrag**: inlog uit een ander land, plotseling veel stemmingen
+- Je krijgt een mail bij elke nieuwe stemming (in het begin)
+
+### Wat ik zou doen om te starten
+
+Supabase Auth heeft invite-flows en 2FA al ingebouwd, dus je hoeft niets zelf te verzinnen. De onderhoudspagina is een simpele pagina met een paar formulieren.
