@@ -1,0 +1,51 @@
+---
+type: page
+title: Stem mee
+menutitle: Stem mee
+menu: false
+menuPlace: null
+hamburgerMenu: true
+noHero: true
+noHeroLight: false
+herotitle: ''
+herodescription: ''
+herobuttons: []
+cardtext: ''
+image: ''
+noWideBlock: false
+widetitle: ''
+widedescription: ''
+noBlocks: false
+category: ''
+author: ''
+date: ''
+description: ''
+keywords: ''
+ogImage: ''
+ogTitle: ''
+ogDescription: ''
+---
+
+Dat maakt je hele architectuur nog veel eenvoudiger, goedkoper en sneller te bouwen. Je hebt dan geen geautomatiseerde koppeling of GitHub Actions-scripts meer nodig om de Tweede Kamer-data te schrapen, omdat de partijen zelf de regie hebben over wat ze voorleggen aan hun achterban.
+Hiermee bestaat je hele systeem eigenlijk uit twee kanten die op dezelfde gratis Supabase (of Cloudflare) backend draaien, beheerd vanuit je GitHub-repository:
+
+1. De Partij-kant (Een simpel webportaal)
+
+Elke partij krijgt een eigen beveiligde inlog voor een simpel web-dashboard:
+• Hoe het werkt: Een partijmedewerker logt in, typt de stelling of Kamermotie in (met optioneel een korte toelichting waarom de fractie dit vraagt) en stelt een sluitingstijd in (bijvoorbeeld: sluit dinsdag om 14:00 uur, vlak voor de echte Kamerstemming).
+• 100% gratis hosten via GitHub: Dit webportaal kun je als een simpele statische website (bijv. in Blazor WebAssembly, HTML/JS of React) gratis hosten op GitHub Pages of Cloudflare Pages, rechtstreeks gekoppeld aan je Supabase-database.
+
+2. De Kiezers-kant (Jouw .NET MAUI-app)
+
+De gebruiker opent de app en ziet direct de actieve stemmingen van zijn gekozen partij:
+• Pushnotificatie: Zodra een partij een nieuwe motie online zet, stuurt de backend een pushbericht naar de gebruikers die deze partij hebben geselecteerd ("Jouw partij vraagt je mening over motie X").
+• Anoniem stemmen: De gebruiker klikt op Voor of Tegen (of Onthouden). De app stuurt het antwoord mee met het gehashte toestel-ID en het Apple/Google-integriteitstoken.
+• Live tussenstand: Direct na het stemmen (of pas nadat de stemming gesloten is, afhankelijk van wat je instelt) ziet de gebruiker hoe de achterban denkt.
+
+De database-structuur (Super overzichtelijk)
+
+In Supabase heb je hiervoor maar 4 simpele tabellen nodig:
+1. Partijen: id, naam, logo_url, beheerder_email
+2. Stemmingen: id, partij_id, titel, omschrijving, sluit_op (datum/tijd)
+3. Gebruikers (Anoniem): device_hash (unieke sleutel), gekozen_partij_id, laatste_wissel_datum
+4. Stemmen: id, stemming_id, device_hash, keuze (Voor/Tegen) — met een unieke regel op (stemming_id, device_hash) zodat niemand twee keer op dezelfde motie kan stemmen.
