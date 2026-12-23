@@ -1,0 +1,41 @@
+---
+type: page
+title: Hyper v server
+menutitle: Hyper v
+menu: false
+menuPlace: null
+hamburgerMenu: true
+noHero: true
+noHeroLight: false
+herotitle: ''
+herodescription: ''
+herobuttons: []
+cardtext: ''
+image: ''
+noWideBlock: false
+widetitle: ''
+widedescription: ''
+noBlocks: false
+category: ''
+author: ''
+date: ''
+description: ''
+keywords: ''
+ogImage: ''
+ogTitle: ''
+ogDescription: ''
+---
+
+The ASUS P8Z77-V only supports standard 2.5-inch SATA SSDs natively, as this motherboard has no M.2 or mSATA slots.&#10;&#10;Which Ports to Plug Your SSD Into&#10;&#10;Your board has 8 SATA ports total, split across two speeds and controllers:&#10;&#10;Port Color	Speed & Controller	Best Use&#10;Gray / White (2 ports)	SATA III (6.0 Gb/s) – Intel Z77	Best for your boot/VM SSD. Plug your main SSD here for maximum speed (up to \~550 MB/s).&#10;Navy / Dark Blue (2 ports)	SATA III (6.0 Gb/s) – ASMedia	Good for secondary SSDs. Full SATA III speed, though slightly higher latency than the Intel ports.&#10;Light Blue (4 ports)	SATA II (3.0 Gb/s) – Intel Z77	Best for traditional hard drives (HDDs). Will bottleneck a modern SSD to \~280 MB/s.
+
+
+**Yes,** [Proxmox VE](http://pve.proxmox.com/) **is the best dedicated hypervisor choice for running both a legacy Windows Server 2008 VM and modern Linux servers on your ASUS P8Z77-V.**
+
+Because Proxmox uses KVM under the hood, it provides older hardware emulation modes that keep legacy Windows systems running smoothly alongside modern, lightweight Linux guests.
+
+Why Proxmox Fits This Mix Well
+
+- **Full Support for Windows Server 2008.** Even though Server 2008 is long past end-of-life, Proxmox allows you to set the VM's virtual hardware to legacy standards (**SeaBIOS**, **i440fx** machine type, and **IDE/SATA** controllers). This lets you boot an existing 2008 VM without driver headaches, and you can later add **VirtIO** drivers (from older Fedora VirtIO ISOs) for faster disk and network speeds.
+- **Top Performance for Latest Linux Servers.** Modern Linux distributions (Ubuntu, Debian, RHEL/Rocky) have built-in VirtIO drivers out of the box, giving them near-native disk and network performance. You can also run lightweight **LXC containers** instead of full VMs for Linux services to save precious DDR3 RAM.
+- **Easy Migration from Hyper-V.** Proxmox includes built-in disk conversion tools (`qemu-img convert`) and a modern **Import Wizard** that allows you to convert your existing `.vhd` or `.vhdx` Hyper-V virtual disks directly into Proxmox VMs.
+- **Web-Based Management.** Unlike Hyper-V Server 2008 Core—which requires command-line work or remote Windows RSAT tools—Proxmox gives you a full browser-based dashboard to manage backups, snapshots, and consoles from any computer.
